@@ -14,7 +14,7 @@ module ActionPushNative
         notification.apple_data = ApnoticLegacyConverter.convert(notification.apple_data) if notification.apple_data.present?
 
         headers, payload = headers_from(notification), payload_from(notification)
-        Rails.logger.info("Pushing APNs notification: #{headers[:"apns-id"]}")
+        Rails.logger.info("Pushing APNs notification: #{headers[:"apns-id"].to_s.inspect}")
         response = httpx_session.post("3/device/#{notification.token}", json: payload, headers: headers)
         handle_error(response) if response.error
       end

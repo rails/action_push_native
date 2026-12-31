@@ -187,6 +187,24 @@ module ActionPushNative
         end
       end
 
+      test "push escapes control characters in the logged apns-id" do
+        @notification.apple_data = { "apns-id": "123\r\nforged \e[31mline" }
+        stub_request(:post, "https://api.push.apple.com/3/device/123").to_return(status: 200)
+
+        Rails.logger.expects(:info).with('Pushing APNs notification: "123\r\nforged \e[31mline"')
+
+        @apns.push(@notification)
+      end
+
+      test "push escapes control characters in a logged apns-id that is not a string" do
+        @notification.apple_data = { "apns-id": Pathname.new("123\nforged \e[31mline") }
+        stub_request(:post, "https://api.push.apple.com/3/device/123").to_return(status: 200)
+
+        Rails.logger.expects(:info).with('Pushing APNs notification: "123\nforged \e[31mline"')
+
+        @apns.push(@notification)
+      end
+
       test "apnotic legacy format compatibility" do
         @notification.apple_data = { priority: 10, alert: { title: "Overridden!", body: nil }, custom_payload: { person: "Rosa" } }
 
